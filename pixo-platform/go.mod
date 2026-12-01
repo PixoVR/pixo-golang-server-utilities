@@ -7,7 +7,7 @@ require (
 	github.com/99designs/gqlgen v0.17.98
 	github.com/PixoVR/pixo-golang-clients/pixo-platform v0.1.123
 	github.com/alicebob/miniredis/v2 v2.41.0
-	github.com/antchfx/jsonquery v1.3.8
+	github.com/antchfx/jsonquery v1.3.7
 	github.com/casbin/casbin/v2 v2.135.0
 	github.com/cucumber/godog v0.16.0
 	github.com/gin-gonic/gin v1.12.0
