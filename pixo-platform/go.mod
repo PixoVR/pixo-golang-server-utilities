@@ -5,7 +5,7 @@ go 1.26.11
 require (
 	cloud.google.com/go/storage v1.71.1
 	github.com/99designs/gqlgen v0.17.98
-	github.com/PixoVR/pixo-golang-clients/pixo-platform v0.1.123
+	github.com/PixoVR/pixo-golang-clients/pixo-platform v0.1.125
 	github.com/alicebob/miniredis/v2 v2.41.0
 	github.com/antchfx/jsonquery v1.3.7
 	github.com/casbin/casbin/v2 v2.135.0
