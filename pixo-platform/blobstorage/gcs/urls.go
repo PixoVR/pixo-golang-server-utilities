@@ -39,7 +39,12 @@ func (c Client) GetPublicURL(object blobstorage.UploadableObject) string {
 		return ""
 	}
 
-	return fmt.Sprintf("https://storage.googleapis.com/%s/%s", bucketName, fileLocation)
+	host := "https://storage.googleapis.com"
+	if emulator := emulatorEndpoint(); emulator != "" {
+		host = emulator
+	}
+
+	return fmt.Sprintf("%s/%s/%s", host, bucketName, fileLocation)
 }
 
 func (c Client) GetSignedURL(ctx context.Context, object blobstorage.UploadableObject, options ...blobstorage.Option) (string, error) {
