@@ -207,9 +207,8 @@ func ExpectLinesTo(matcher types.GomegaMatcher, streamLog *workflows.Log) {
 }
 
 func readBytesAndExpectTo(matcher types.GomegaMatcher, r io.Reader) {
-	logBytes := make([]byte, 1024)
-	n, err := r.Read(logBytes)
+	logBytes, err := io.ReadAll(r)
 	Expect(err).NotTo(HaveOccurred())
-	Expect(n).To(BeNumerically(">", 0))
+	Expect(logBytes).NotTo(BeEmpty())
 	Expect(string(logBytes)).To(matcher)
 }
