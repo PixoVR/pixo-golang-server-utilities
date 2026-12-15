@@ -95,8 +95,15 @@ var _ = Describe("Google Cloud Storage", Ordered, func() {
 	})
 
 	It("can format a public url", func() {
+		GinkgoT().Setenv("STORAGE_EMULATOR_HOST", "")
 		publicURL := storageClient.GetPublicURL(object)
 		Expect(publicURL).To(Equal(fmt.Sprintf("https://storage.googleapis.com/%s/testdata/test-file.txt", bucketName)))
+	})
+
+	It("formats the public url against the emulator when STORAGE_EMULATOR_HOST is set", func() {
+		GinkgoT().Setenv("STORAGE_EMULATOR_HOST", "localhost:4443")
+		publicURL := storageClient.GetPublicURL(object)
+		Expect(publicURL).To(Equal(fmt.Sprintf("http://localhost:4443/%s/testdata/test-file.txt", bucketName)))
 	})
 
 	It("can sanitize a filename", func() {

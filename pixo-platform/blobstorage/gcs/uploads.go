@@ -7,6 +7,9 @@ import (
 	"github.com/PixoVR/pixo-golang-server-utilities/pixo-platform/blobstorage"
 	"io"
 	"net/http"
+	neturl "net/url"
+	"os"
+	"strings"
 )
 
 func (c Client) UploadFile(ctx context.Context, object blobstorage.UploadableObject, fileReader io.Reader) (string, error) {
@@ -63,18 +66,23 @@ func (c Client) UploadRawFile(ctx context.Context, object blobstorage.Uploadable
 
 func (c Client) InitResumableUpload(ctx context.Context, object blobstorage.UploadableObject, options ...blobstorage.Option) (*blobstorage.ResumableUploadResponse, error) {
 	url := fmt.Sprintf("https://storage.googleapis.com/%s/%s", c.getBucketName(object), object.GetFileLocation())
+	emulator := emulatorEndpoint()
+	if emulator != "" {
+		url = fmt.Sprintf("%s/upload/storage/v1/b/%s/o?uploadType=resumable&name=%s", emulator, c.getBucketName(object), neturl.QueryEscape(object.GetFileLocation()))
+	}
 
 	request, err := http.NewRequestWithContext(ctx, "POST", url, nil)
 	if err != nil {
 		return nil, err
 	}
 
-	accessToken, err := getAccessToken()
-	if err != nil {
-		return nil, err
+	if emulator == "" {
+		accessToken, err := getAccessToken()
+		if err != nil {
+			return nil, err
+		}
+		request.Header.Add("Authorization", "Bearer "+accessToken)
 	}
-
-	request.Header.Add("Authorization", "Bearer "+accessToken)
 	request.Header.Add("Content-Length", "0")
 	request.Header.Add("x-goog-resumable", "start")
 
@@ -89,7 +97,11 @@ func (c Client) InitResumableUpload(ctx context.Context, object blobstorage.Uplo
 	}
 	defer response.Body.Close()
 
-	if response.StatusCode != http.StatusCreated {
+	expectedStatus := http.StatusCreated
+	if emulator != "" {
+		expectedStatus = http.StatusOK
+	}
+	if response.StatusCode != expectedStatus {
 		bodyBytes, _ := io.ReadAll(response.Body)
 		bodyString := string(bodyBytes)
 		return nil, fmt.Errorf("unable to initiate multipart upload: %s", bodyString)
@@ -99,4 +111,15 @@ func (c Client) InitResumableUpload(ctx context.Context, object blobstorage.Uplo
 		UploadURL: response.Header.Get("Location"),
 		Method:    http.MethodPut,
 	}, nil
+}
+
+func emulatorEndpoint() string {
+	host := os.Getenv("STORAGE_EMULATOR_HOST")
+	if host == "" {
+		return ""
+	}
+	if !strings.Contains(host, "://") {
+		host = "http://" + host
+	}
+	return strings.TrimRight(host, "/")
 }
