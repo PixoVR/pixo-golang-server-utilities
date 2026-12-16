@@ -112,14 +112,8 @@ var _ = BeforeSuite(func() {
 					ArchiveLocation: &v1alpha1.ArtifactLocation{
 						GCS: &v1alpha1.GCSArtifact{
 							GCSBucket: v1alpha1.GCSBucket{
-								Bucket: bucketName,
-								ServiceAccountKeySecret: &corev1.SecretKeySelector{
-									Optional: &[]bool{false}[0],
-									LocalObjectReference: corev1.LocalObjectReference{
-										Name: secretName,
-									},
-									Key: secretKeyName,
-								},
+								Bucket:                  bucketName,
+								ServiceAccountKeySecret: archiveKeySecret(),
 							},
 							Key: "whalesay-{{workflow.name}}-{{pod.name}}-{{time}}",
 						},
@@ -174,3 +168,15 @@ var _ = AfterSuite(func() {
 	Expect(err).To(HaveOccurred())
 	Expect(retrieved).To(BeNil())
 })
+
+func archiveKeySecret() *corev1.SecretKeySelector {
+	if secretName == "" {
+		return nil
+	}
+
+	return &corev1.SecretKeySelector{
+		Optional:             &[]bool{false}[0],
+		LocalObjectReference: corev1.LocalObjectReference{Name: secretName},
+		Key:                  secretKeyName,
+	}
+}

@@ -57,11 +57,11 @@ jobs:
 
       - id: init
         name: Init Cluster
-        uses: PixoVR/test-cluster-action@0.0.11
+        uses: PixoVR/test-cluster-action@0.0.12
         with:
           argo-events: true
           argo-workflows: true
-          gcp-credentials: ${{ secrets.GOOGLE_JSON_KEY }}
+          gcs-emulator: true
           gcs-bucket-name: ${{ env.GCS_BUCKET_NAME }}
 
       - name: Setup Go
@@ -78,6 +78,8 @@ jobs:
           GOOGLE_APPLICATION_CREDENTIALS: ${{ steps.init.outputs.gcp-credentials-file }}
           GOOGLE_JSON_KEY: ${{ steps.init.outputs.gcp-credentials-file }}
           GCS_BUCKET_NAME: ${{ env.GCS_BUCKET_NAME }}
+          STORAGE_EMULATOR_HOST: ${{ steps.init.outputs.storage-emulator-host }}
+          SECRET_NAME: ''
 
       - name: Check Test Coverage
         run: |

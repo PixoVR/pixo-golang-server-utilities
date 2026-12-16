@@ -16,7 +16,6 @@ on:
       - pipelines
 
 env:
-  GOOGLE_JSON_KEY_PATH: '/home/runner/google-key.json'
   CLUSTER_NAME: 'test-cluster'
   NAMESPACE: 'test'
   SA_NAME: 'test-sa'
