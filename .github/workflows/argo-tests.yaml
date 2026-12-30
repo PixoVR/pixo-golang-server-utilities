@@ -33,6 +33,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Private Go modules
+        uses: PixoVR/pixo-build-actions/go-private-modules@e85205896d28b51aa46ba1234fe9b9a4922f000d
+        with:
+          app-id: ${{ vars.GO_MODULES_APP_ID }}
+          private-key: ${{ secrets.GO_MODULES_APP_PRIVATE_KEY }}
+
       - name: Setup Go
         uses: actions/setup-go@v5
         with:
@@ -54,6 +60,12 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+
+      - name: Private Go modules
+        uses: PixoVR/pixo-build-actions/go-private-modules@e85205896d28b51aa46ba1234fe9b9a4922f000d
+        with:
+          app-id: ${{ vars.GO_MODULES_APP_ID }}
+          private-key: ${{ secrets.GO_MODULES_APP_PRIVATE_KEY }}
 
       - id: init
         name: Init Cluster
